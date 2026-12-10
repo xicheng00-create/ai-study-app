@@ -950,8 +950,12 @@ def main() -> int:
     con.execute("PRAGMA busy_timeout=60000")
 
     def _rebind() -> None:
-        """生成后自动回绑：卡片绑到同资料内更吻合的切片（见 scripts/audit_binding.py 头注）。"""
-        if args.no_rebind:
+        """生成后自动回绑：卡片绑到同资料内更吻合的切片（见 scripts/audit_binding.py 头注）。
+
+        ⚠️ --dry-run 时一律不写库（rebind_weak 是 UPDATE，跑起来就改数据；
+        2026-12-08 实测 dry-run 仍回绑了 13 张，属缺陷，已在此拦截）。
+        """
+        if args.no_rebind or args.dry_run:
             return
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         from audit_binding import rebind_weak
